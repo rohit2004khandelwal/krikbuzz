@@ -185,13 +185,16 @@ void generateBallCommentary({
 });
 
 // Score predictions when an over is completed
-if (isLegal && legalBalls % 6 === 0) {
-  await scoreCompletedOver(MATCH_ID, innings, over);
-}
+try {
+  if (isLegal && legalBalls % 6 === 0) {
+    await scoreCompletedOver(MATCH_ID, innings, over);
+  }
 
-// Also score if the innings ends due to 10 wickets
-if (wickets >= 10) {
-  await scoreCompletedOver(MATCH_ID, innings, over);
+  if (wickets >= 10) {
+    await scoreCompletedOver(MATCH_ID, innings, over);
+  }
+} catch (error) {
+  console.error("Prediction scoring failed:", error);
 }
 
     console.log(
@@ -199,11 +202,24 @@ if (wickets >= 10) {
     );
 
   } catch (error) {
-    console.error("Simulator error:", error);
-    seq--;
-  } finally {
-    generating = false;
+  console.error("Simulator error:", error);
+
+  // Recover sequence from MongoDB to prevent duplicate deliveries
+  try {
+    const latestBall = await Ball.findOne({
+      matchId: MATCH_ID,
+    })
+      .sort({ seq: -1 })
+      .select("seq")
+      .lean();
+
+    seq = Math.max(seq, latestBall?.seq ?? 0);
+  } catch (recoveryError) {
+    console.error("Sequence recovery failed:", recoveryError);
   }
+} finally {
+  generating = false;
+}
 }
 export async function simulateOneBall() {
   await generateBall();
