@@ -1,7 +1,9 @@
+
 "use client";
 
 import { useEffect, useState, FormEvent } from "react";
 import LiveScoreboard from "./components/LiveScoreboard";
+import { API_URL } from "../lib/api";
 
 interface User {
   id: string;
@@ -41,8 +43,8 @@ export default function Home() {
     try {
       const endpoint =
         mode === "signup"
-          ? "http://localhost:5000/api/auth/signup"
-          : "http://localhost:5000/api/auth/login";
+          ? `${API_URL}/api/auth/signup`
+          : `${API_URL}/api/auth/login`;
 
       const body =
         mode === "signup"
@@ -66,9 +68,7 @@ export default function Home() {
       setUser(data.user);
       setPassword("");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong"
-      );
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -103,9 +103,7 @@ export default function Home() {
         <div className="auth-brand">🏏 KRIKBUZZ LIVE</div>
         <p className="auth-eyebrow">EVERY BALL MATTERS</p>
 
-        <h1>
-          {mode === "login" ? "Welcome back!" : "Join the match"}
-        </h1>
+        <h1>{mode === "login" ? "Welcome back!" : "Join the match"}</h1>
         <p className="auth-description">
           {mode === "login"
             ? "Login to follow live cricket and make predictions."
@@ -174,11 +172,7 @@ export default function Home() {
 
           {error && <p className="auth-error" role="alert">{error}</p>}
 
-          <button
-            className="auth-submit"
-            type="submit"
-            disabled={loading}
-          >
+          <button className="auth-submit" type="submit" disabled={loading}>
             {loading
               ? "Please wait..."
               : mode === "login"

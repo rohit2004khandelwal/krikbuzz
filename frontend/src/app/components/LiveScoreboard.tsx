@@ -6,6 +6,7 @@ import LiveIndicator from "./LiveIndicator";
 import BallFeed from "./BallFeed";
 import PredictionPanel from "./PredictionPanel";
 import FanZone from "./FanZone";
+import { API_URL, WS_URL } from "../../lib/api";
 
 interface Ball {
   seq: number;
@@ -35,7 +36,7 @@ export default function LiveScoreboard() {
     async function connect() {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/matches/demo/balls?since=0"
+          `${API_URL}/api/matches/demo/balls?since=0`
         );
 
         if (!response.ok) {
@@ -57,7 +58,7 @@ export default function LiveScoreboard() {
         );
 
         socket = new WebSocket(
-          `ws://localhost:5000/ws?matchId=demo&since=${lastSeq}`
+          `${WS_URL}/ws?matchId=demo&since=${lastSeq}`
         );
 
         socket.onopen = () => {
@@ -68,15 +69,15 @@ export default function LiveScoreboard() {
           const message = JSON.parse(event.data);
 
           if (message.type === "commentary") {
-  setBalls((previous) =>
-    previous.map((ball) =>
-      ball.seq === message.seq
-        ? { ...ball, commentary: message.commentary }
-        : ball
-    )
-  );
-  return;
-}
+            setBalls((previous) =>
+              previous.map((ball) =>
+                ball.seq === message.seq
+                  ? { ...ball, commentary: message.commentary }
+                  : ball
+              )
+            );
+            return;
+          }
 
           if (message.type !== "ball") return;
 
@@ -97,7 +98,7 @@ export default function LiveScoreboard() {
         socket.onerror = () => {
           socket?.close();
         };
-      } catch (err) {
+      } catch {
         if (!active) return;
         setError("Unable to connect to live match.");
         setLoading(false);
@@ -114,7 +115,6 @@ export default function LiveScoreboard() {
     };
   }, []);
 
-  // Get the latest innings only
   const currentInnings = Math.max(
     1,
     ...balls.map((ball) => ball.innings)
@@ -124,7 +124,6 @@ export default function LiveScoreboard() {
     (ball) => ball.innings === currentInnings
   );
 
-  // Calculate current innings score
   const totalRuns = inningsBalls.reduce(
     (sum, ball) => sum + ball.runs + ball.extras,
     0
@@ -187,7 +186,6 @@ export default function LiveScoreboard() {
             <div className="main-score">
               {totalRuns}/{wickets}
             </div>
-
             <div className="score-meta">
               <span>Overs: {overs}</span>
               <span>Run rate: {runRate}</span>
@@ -236,12 +234,16 @@ export default function LiveScoreboard() {
       </section>
 
       {error && <p role="alert">{error}</p>}
-          <PredictionPanel
-  innings={currentInnings}
-  over={inningsBalls.length > 0
-    ? inningsBalls[inningsBalls.length - 1].over + 1
-    : 0}
-/>
+
+      <PredictionPanel
+        innings={currentInnings}
+        over={
+          inningsBalls.length > 0
+            ? inningsBalls[inningsBalls.length - 1].over + 1
+            : 0
+        }
+      />
+
       <BallFeed balls={inningsBalls} />
       <FanZone />
     </main>

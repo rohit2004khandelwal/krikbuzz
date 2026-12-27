@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { API_URL } from "../../lib/api";
 
 interface PredictionPanelProps {
   innings: number;
@@ -27,8 +28,9 @@ export default function PredictionPanel({
   async function loadLeaderboard() {
     try {
       const response = await fetch(
-        "http://localhost:5000/api/matches/demo/leaderboard"
+        `${API_URL}/api/matches/demo/leaderboard`
       );
+
       if (!response.ok) return;
 
       const data = await response.json();
@@ -55,7 +57,7 @@ export default function PredictionPanel({
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/matches/demo/predictions",
+        `${API_URL}/api/matches/demo/predictions`,
         {
           method: "POST",
           headers: {

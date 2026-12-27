@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useEffect, useState, FormEvent } from "react";
+import { API_URL } from "../../lib/api";
 
 interface Message {
   _id: string;
@@ -20,7 +22,7 @@ export default function FanZone() {
   async function loadMessages() {
     try {
       const response = await fetch(
-        "http://localhost:5000/api/matches/demo/chat"
+        `${API_URL}/api/matches/demo/chat`
       );
       if (!response.ok) return;
       const data = await response.json();
@@ -32,7 +34,7 @@ export default function FanZone() {
 
   useEffect(() => {
     void loadMessages();
-    const timer = setInterval(loadMessages, 4000);
+    const timer = setInterval(() => void loadMessages(), 4000);
     return () => clearInterval(timer);
   }, []);
 
@@ -52,7 +54,7 @@ export default function FanZone() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/matches/demo/chat",
+        `${API_URL}/api/matches/demo/chat`,
         {
           method: "POST",
           headers: {
@@ -89,7 +91,7 @@ export default function FanZone() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/matches/demo/ask",
+        `${API_URL}/api/matches/demo/ask`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
